@@ -3,8 +3,8 @@
 This repository focuses on estimating the location of a single change in a
 multivariate time series, assuming a change is present.
 
-We propose a model-agnostic framework combining **forward–backward prediction**
-and **within-regime normalization**. At each candidate boundary, we fit models in
+We propose a model-agnostic framework combining forward–backward prediction
+and within-regime normalization. At each candidate boundary, we fit models in
 the left and right windows. Forward–backward scoring evaluates the left model on
 the right window and the right model on the left window. Normalization divides
 each cross-window prediction error by the same model's error within its own
