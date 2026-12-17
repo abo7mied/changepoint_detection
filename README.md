@@ -49,10 +49,15 @@ $env:PYTHONPATH = "$($PWD.Path)\src;$($PWD.Path)"
 export PYTHONPATH="$PWD/src:$PWD"
 ```
 
-MLP, autoencoder, and RNN models require the external `machine_learning_templates`
-library, placed in the repository root. VAR and KMO run without it.
+MLP, autoencoder, and RNN models require
+[machine_learning_templates](https://github.com/abo7mied/machine_learning_templates).
+From the repository root, clone it with:
 
-**TODO:** add the library URL and compatible version.
+```sh
+git clone https://github.com/abo7mied/machine_learning_templates.git
+```
+
+VAR and KMO run without this library. The library version is not yet pinned.
 
 For EEG experiments, also install `pyedflib` and place the recordings and annotation
 CSVs in `dataset/seizure_eeg/raw/`. See the [download script](dataset/seizure_eeg/raw/download.sh).
