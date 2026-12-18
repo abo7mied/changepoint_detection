@@ -100,11 +100,21 @@ an equal-training-budget study is needed to evaluate the effect of validation.
 
 ### When does a nonlinear predictor help?
 
-Here, the time series has a nonlinear predictive relationship: a response
-depends on a previous driver's squared value, and the coefficient changes sign
-at the boundary. This contrasts with the linear relationship in the scoring
-example above. MLP can represent nonlinear relationships; VAR uses linear
-predictions, and KMO is a VAR-based baseline.
+Nonlinear dynamics can still contain changes visible to linear prediction.
+In a separate tanh experiment, KMO locates the boundary exactly and
+bidirectional VAR without normalization or reversal has 0.1% localization error
+(`T=10000`, `d=10`, fitted lag `2`, window `1000`; VAR uses a chronological
+train/validation split). The tanh mechanism is nonlinear, but retains changing
+linear predictive dependence. A linear predictor can detect that change without
+representing the full nonlinear relationship.
+
+To examine a change beyond linear predictive dependence, the following
+experiment uses a centered quadratic relationship: a response depends on a
+previous driver's squared value, and its coefficient changes sign at the
+boundary. The driver is symmetric, so the centered quadratic term has zero
+linear correlation with it. The sign change alters the conditional relationship
+while leaving the population linear projection unchanged. This motivates
+comparing the nonlinear MLP predictor with VAR and the VAR-based KMO baseline.
 
 ![MLP, VAR, and KMO scores on a nonlinear predictive relationship](docs/results/quadratic_model_comparison.png)
 
