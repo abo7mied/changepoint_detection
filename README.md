@@ -18,9 +18,10 @@ using synthetic causal and spectral changes and seizure EEG data.
 
 ## Selected results
 
-The experiments below address two questions: how bidirectional information and
-within-regime normalization affect localization, and when a nonlinear MLP
-predictor helps compared with linear VAR and the KMO baseline.
+The experiments below examine how scoring choices affect localization and when
+a nonlinear MLP predictor helps compared with linear VAR and the KMO baseline.
+They include direction and normalization ablations, plus exploratory reversal
+and split configurations.
 Localization error is `100 * abs(estimated_boundary - true_boundary) / T`.
 
 These experiments used manually edited script settings, so reproducing them is
@@ -58,6 +59,26 @@ uses no train/validation split or time reversal.
 Bidirectional scoring has lower mean error than its forward-only counterparts
 here. Normalization improves bidirectional scoring but worsens forward-only
 scoring. KMO recovers the boundary exactly in all 100 replicates.
+
+### How do MLP score configurations compare?
+
+This comparison records bidirectional MLP scores with time reversal,
+normalization, and a train/validation split switched on or off. Time reversal
+reverses the windows used for the right-to-left prediction. The dataset has a
+nonlinear predictive relationship; each variable's empirical distribution is
+equalized across the two regimes to remove univariate distribution differences.
+
+![MLP scores comparing reversal, normalization, and validation split configurations](docs/results/mlp_split_comparison.png)
+
+Columns separate split and unsplit configurations; rows separate scores with
+and without normalization. Dashed lines mark the true change and dots mark
+estimated changes. Split/no-reversal curves were not saved. The series has
+10,000 observations and 10 variables, with the change at 5,000, fitted lag 2,
+and window size 2,000. Vertical scales are panel-specific.
+
+These saved configurations change training-data quantity and temporal allocation,
+and use separately fitted neural models. They record the available comparisons;
+an equal-training-budget study is needed to evaluate the effect of validation.
 
 ### When does a nonlinear predictor help?
 
