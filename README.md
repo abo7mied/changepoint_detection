@@ -43,6 +43,24 @@ predictors with the same chronological train/validation split and no time
 reversal; their vertical scales differ. The series has 10,000 observations and
 10 variables, with the change at 5,000, fitted lag 2, and window size 2,000.
 
+How does reversing the backward prediction affect the score? The broader
+comparison below adds a bidirectional variant that reverses the windows used
+for right-to-left prediction. Columns show a linear relationship, a nonlinear
+relationship, and the same nonlinear data with each variable's empirical
+distribution equalized across the two regimes.
+
+![VAR scores comparing prediction direction, reversal, and normalization across three datasets](docs/results/var_reversal_comparison.png)
+
+Rows switch normalization off and on. In these examples, the unnormalized
+reversed scores peak before the boundary; normalization moves their maxima
+close to the true change. The nonlinear generator applies a tanh transformation
+to a linear combination of lagged values. Distribution equalization replaces
+the second regime's sorted values with the first regime's, separately for each
+variable, while preserving the second regime's ranks. This uses the known
+boundary as an experimental control. All panels use VAR predictors, the same
+chronological split, fitted lag 2, window size 2,000, and change at 5,000.
+Splitting is fixed throughout this figure. Vertical scales are panel-specific.
+
 A separate study on a shorter linear VAR series (`T=2000`, `d=10`, true boundary
 `1000`, fitted lag `2`, window `150`) compares 16 scoring configurations and
 the KMO baseline. All configurations completed 100 replicates. The subset below
