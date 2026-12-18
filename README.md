@@ -16,6 +16,11 @@ transfer across a boundary, and which predictive model should supply the errors.
 The following experiments examine these choices separately, then consider how
 model fitting and evaluation are organized.
 
+![Candidate windows, prediction transfer in both directions, and the maximum-score estimate](docs/results/method_illustration.png)
+
+The illustration shows the normalized bidirectional score with time-reversed
+backward prediction. The experiments below vary these components separately.
+
 ## How should a candidate be scored?
 
 At each candidate, fit models in windows to its left and right. Evaluate their
@@ -140,6 +145,26 @@ Split/no-reversal curves were not saved. These are separate stochastic fits,
 and splitting changes both training quantity and temporal allocation. A
 controlled validation study will separate training-budget effects from
 temporal-allocation effects.
+
+## How sensitive is localization to the setup?
+
+We vary one factor at a time in a linear VAR(1) study, using 100 paired dataset
+seeds per setup. Defaults are T=2,000, d=10, change at 50% of T, process-noise
+standard deviation 1, fitted lag 2, and window 150. The VAR scores use
+within-window normalization; the bidirectional variant reverses backward time.
+Both evaluate within-window errors on the fitting examples.
+
+![Localization sensitivity to change location, window size, fitted lag, series length, dimension, and process-noise scale](docs/results/var_sensitivity.png)
+
+Each point is the mean absolute localization error in samples over 100
+replicates. Bidirectional VAR remains accurate at early and late change
+locations where KMO's mean error rises. Very small windows and excessive fitted
+lag orders increase VAR localization error in these runs.
+
+The process-noise sweep changes the innovation standard deviation from 1 to 2
+and 4. Localization errors remain unchanged. With zero initial conditions and
+paired innovations, this linear generator rescales the entire series with the
+noise standard deviation, so the flat curves reflect that scale behavior.
 
 ## Next steps
 
