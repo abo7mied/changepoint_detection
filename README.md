@@ -30,7 +30,7 @@ configuration and update the experiment instructions.
 
 ### Do bidirectional scoring and normalization improve localization?
 
-This example uses a time series whose linear predictive relationship changes
+This example uses a linear VAR time series whose predictive coefficients change
 at a known boundary. Forward scoring transfers predictions from the left window
 to the right; bidirectional scoring also transfers predictions from right to
 left. Normalization adjusts each transfer error by the model's own-window error.
@@ -45,19 +45,22 @@ reversal; their vertical scales differ. The series has 10,000 observations and
 
 How does reversing the backward prediction affect the score? The broader
 comparison below adds a bidirectional variant that reverses the windows used
-for right-to-left prediction. Columns show a linear relationship, a nonlinear
-relationship, and the same nonlinear data with each variable's empirical
-distribution equalized across the two regimes.
+for right-to-left prediction. From left to right, the datasets are linear VAR,
+nonlinear VAR with a tanh transformation of the lagged linear signal, and the
+same nonlinear VAR data after empirical marginal matching.
 
 ![VAR scores comparing prediction direction, reversal, and normalization across three datasets](docs/results/var_reversal_comparison.png)
 
 Rows switch normalization off and on. In these examples, the unnormalized
 reversed scores peak before the boundary; normalization moves their maxima
-close to the true change. The nonlinear generator applies a tanh transformation
-to a linear combination of lagged values. Distribution equalization replaces
-the second regime's sorted values with the first regime's, separately for each
-variable, while preserving the second regime's ranks. This uses the known
-boundary as an experimental control. All panels use VAR predictors, the same
+close to the true change. Marginal matching replaces the second regime's sorted
+values with the first regime's, separately for each variable, while preserving
+the second regime's ranks. Each variable then has exactly the same empirical
+marginal distribution in both regimes. The change in lagged dependence and the
+best linear predictive relationship remains in these data, so VAR can still
+localize the boundary. The nonlinear VAR mechanism itself is nonlinear; its
+changing linear projection supplies the signal available to a linear predictor.
+Matching uses the known boundary as an experimental control. All panels use VAR predictors, the same
 chronological split, fitted lag 2, window size 2,000, and change at 5,000.
 Splitting is fixed throughout this figure. Vertical scales are panel-specific.
 
