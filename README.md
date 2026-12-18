@@ -31,7 +31,16 @@ configuration and update the experiment instructions.
 ### Do bidirectional scoring and normalization improve localization?
 
 This example uses a linear VAR time series whose predictive coefficients change
-at a known boundary. Forward scoring transfers predictions from the left window
+at a known boundary.
+
+![Linear VAR predictive coefficients before and after the change](docs/results/linear_var_mechanism.png)
+
+Each cell gives a lag-one coefficient from a source variable (column) to a
+predicted variable (row). At the change at observation 5,000, the active
+predictive relationships and their signs and strengths change: the left panel
+shows the coefficients before the boundary, and the right panel shows them after.
+
+Forward scoring transfers predictions from the left window
 to the right; bidirectional scoring also transfers predictions from right to
 left. Normalization adjusts each transfer error by the model's own-window error.
 
