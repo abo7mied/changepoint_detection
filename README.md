@@ -6,9 +6,7 @@ mechanism of a multivariate time series, assuming a change is present.
 We scan candidate boundaries, assign each a score, and estimate the change at
 its maximum:
 
-$$
-\hat{\tau} = \operatorname*{arg\,max}_{\tau \in \mathcal{T}} S(\tau).
-$$
+`estimated change = argmax over candidate boundaries of score(candidate)`
 
 The score should be high where a model learned on one side predicts poorly on
 the other. This leaves two distinct design questions: how to score prediction
