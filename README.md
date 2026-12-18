@@ -16,6 +16,78 @@ normalization, using VAR, MLP, RNN, and autoencoder models. We also compare agai
 the KMO VAR-score baseline based on [Kirch, Muhsal, and Ombao (2015)](#references),
 using synthetic causal and spectral changes and seizure EEG data.
 
+## Selected results
+
+The experiments below address two questions: how bidirectional information and
+within-regime normalization affect localization, and when a nonlinear MLP
+predictor helps compared with linear VAR and the KMO baseline.
+Localization error is `100 * abs(estimated_boundary - true_boundary) / T`.
+
+These experiments used manually edited script settings, so reproducing them is
+not yet a straightforward single-command process. We plan to add command-line
+configuration and update the experiment instructions.
+
+### Do bidirectional scoring and normalization improve localization?
+
+This example uses a time series whose linear predictive relationship changes
+at a known boundary. Forward scoring transfers predictions from the left window
+to the right; bidirectional scoring also transfers predictions from right to
+left. Normalization adjusts each transfer error by the model's own-window error.
+
+![Forward and bidirectional VAR scores, with and without normalization](docs/results/var_score_comparison.png)
+
+The dashed line marks the true change and dots mark score maxima. Bidirectional
+scores peak closer to the boundary in this example. Both panels use VAR
+predictors with the same chronological train/validation split and no time
+reversal; their vertical scales differ. The series has 10,000 observations and
+10 variables, with the change at 5,000, fitted lag 2, and window size 2,000.
+
+A separate study on a shorter linear VAR series (`T=2000`, `d=10`, true boundary
+`1000`, fitted lag `2`, window `150`) compares 16 scoring configurations and
+the KMO baseline. All configurations completed 100 replicates. The subset below
+uses no train/validation split or time reversal.
+
+| Method | Score | Normalize | Mean error (% of T) |
+| --- | --- | --- | ---: |
+| Cross-regime VAR | Forward | No | 0.165 |
+| Cross-regime VAR | Forward | Yes | 0.320 |
+| Cross-regime VAR | Bidirectional | No | 0.040 |
+| Cross-regime VAR | Bidirectional | Yes | 0.020 |
+| KMO VAR baseline | KMO VAR-score | — | 0.000 |
+
+Bidirectional scoring has lower mean error than its forward-only counterparts
+here. Normalization improves bidirectional scoring but worsens forward-only
+scoring. KMO recovers the boundary exactly in all 100 replicates.
+
+### When does a nonlinear predictor help?
+
+Here, the time series has a nonlinear predictive relationship: a response
+depends on a previous driver's squared value, and the coefficient changes sign
+at the boundary. This contrasts with the linear relationship in the scoring
+example above. MLP can represent nonlinear relationships; VAR uses linear
+predictions, and KMO is a VAR-based baseline.
+
+![MLP, VAR, and KMO scores on a nonlinear predictive relationship](docs/results/quadratic_model_comparison.png)
+
+Rows compare the methods on the same series; columns show two series lengths.
+The dashed line marks the true change and dots mark estimated changes. Each
+panel uses its own score scale. The change is at 25% of the series length, with
+10 variables, fitted lag 2, and window size 2,000.
+
+| Method | Error, T=20,000 (% of T) | Error, T=10,000 (% of T) |
+| --- | ---: | ---: |
+| Cross-regime MLP | 0.100 | 0.100 |
+| Cross-regime VAR | 32.650 | 53.600 |
+| KMO VAR baseline | 32.600 | 32.700 |
+
+MLP scores have a localized peak near the true boundary at both lengths, while
+the linear alternatives peak far from it. Each model has its own score scale.
+
+The next study will evaluate MLP across repeated datasets and training seeds,
+and add a comparable three-method experiment on linear data. A controlled
+validation study will need equal training-data budgets and matched temporal
+allocations.
+
 ## Repository structure
 
 ```text
@@ -23,11 +95,9 @@ changepoint_detection/
 ├── scripts/      Run and configure experiments
 ├── src/cpd/      Detection methods, models, and experiment utilities
 ├── tests/        Automated tests
+├── docs/results/ Figures displayed in this README
 └── dataset/      EEG download script and local data
 ```
-
-See the [script guide](scripts/README.md) for configuration and outputs, and the
-[package guide](src/cpd/README.md) for implementation details.
 
 ## Setup
 
@@ -60,7 +130,8 @@ git clone https://github.com/abo7mied/machine_learning_templates.git
 VAR and KMO run without this library. The library version is not yet pinned.
 
 For EEG experiments, also install `pyedflib` and place the recordings and annotation
-CSVs in `dataset/seizure_eeg/raw/`. See the [download script](dataset/seizure_eeg/raw/download.sh).
+CSVs in `dataset/seizure_eeg/raw/`. The download script is
+`dataset/seizure_eeg/raw/download.sh`.
 
 ## Running experiments
 
