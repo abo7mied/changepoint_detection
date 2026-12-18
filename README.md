@@ -1,16 +1,27 @@
 # Changepoint Detection Method
 
-This project estimates the location of a single change in the predictive
-mechanism of a multivariate time series, assuming a change is present.
+This repository focuses on estimating the location of a single change in a
+multivariate time series, assuming a change is present.
 
-We scan candidate boundaries, assign each a score, and estimate the change at
-its maximum:
+We propose a model-agnostic framework combining forward–backward prediction
+and within-regime normalization. At each candidate boundary, we fit models in
+the left and right windows. Forward–backward scoring evaluates the left model on
+the right window and the right model on the left window. Normalization divides
+each cross-window prediction error by the same model's error within its own
+window, measuring the relative loss of predictive accuracy across the boundary.
+The candidate with the highest combined score is the estimated change location.
 
-`estimated change = argmax over candidate boundaries of score(candidate)`
+Experiments compare one-direction and two-direction scoring, with and without
+normalization, using VAR, MLP, RNN, and autoencoder models. We also compare against
+the KMO VAR-score baseline based on [Kirch, Muhsal, and Ombao (2015)](#references),
+using synthetic causal and spectral changes and seizure EEG data.
 
-The score should be high where a model learned on one side predicts poorly on
-the other. This leaves two distinct design questions: how to score prediction
-transfer, and which predictive model should supply the errors.
+## From candidate boundaries to a change estimate
+
+The estimator scans candidate boundaries, computes a score at each, and selects
+the candidate with the maximum score. Its design separates two questions: how
+to score prediction transfer across a boundary, and which predictive model
+should supply the errors. The following experiments examine these choices.
 
 ## How should a candidate be scored?
 
@@ -26,8 +37,7 @@ scoring choices:
   used for that prediction.
 
 These choices can be combined. The figures isolate some choices while holding
-others fixed. In all score plots, dashed lines mark the true boundary and dots
-mark score maxima; vertical scales are panel-specific. Localization error is
+others fixed. Localization error is
 `100 * abs(estimated_boundary - true_boundary) / T`.
 
 ### Direction and normalization on linear VAR data
@@ -87,12 +97,20 @@ exactly in all 100 replicates.
 
 ## Which predictive model should supply the errors?
 
+Predictor choice is independent of the scoring rule. The relevant distinction
+is whether a mechanism change alters its linear predictive projection.
+
+### Changes visible to linear prediction
+
 A linear predictor can detect a changing linear projection even when the
 underlying mechanisms are nonlinear. In a separate tanh nonlinear VAR example,
 KMO has zero localization error and bidirectional VAR without normalization or
 reversal has 0.1% error (T=10,000, d=10, fitted lag 2, window 1,000;
 chronological split). The nonlinear mechanism retains a change visible to
-linear prediction, including after marginal matching in the preceding figure.
+linear prediction. The broader VAR figure shows that this change remains
+detectable after marginal matching.
+
+### Changes beyond the linear projection
 
 To test a different kind of change, we use a centered quadratic relationship:
 a response depends on a previous driver's squared value, and its coefficient
@@ -103,8 +121,7 @@ prediction with linear VAR and the VAR-based KMO baseline.
 
 ![MLP, VAR, and KMO scores on a nonlinear predictive relationship](docs/results/quadratic_model_comparison.png)
 
-Rows compare methods on the same series; columns show two lengths. The change
-is at 25% of T, with d=10, fitted lag 2, and window 2,000.
+The change is at 25% of T, with d=10, fitted lag 2, and window 2,000.
 
 | Method | Error, T=20,000 (% of T) | Error, T=10,000 (% of T) |
 | --- | ---: | ---: |
@@ -125,8 +142,7 @@ train/validation split on marginal-matched quadratic data.
 
 ![MLP scores comparing reversal, normalization, and validation split configurations](docs/results/mlp_split_comparison.png)
 
-Columns separate splitting choices; rows separate normalization choices. The
-series has T=10,000, d=10, true boundary=5,000, fitted lag=2, and window=2,000.
+The series has T=10,000, d=10, true boundary=5,000, fitted lag=2, and window=2,000.
 Split/no-reversal curves were not saved. These are separate stochastic fits,
 and splitting changes both training quantity and temporal allocation. A
 controlled validation study will separate training-budget effects from
