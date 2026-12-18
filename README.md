@@ -1,15 +1,17 @@
 # Changepoint Detection Method
 
-This repository focuses on estimating the location of a single change in a
-multivariate time series, assuming a change is present.
+Changepoint detection is a statistical learning problem concerned with locating
+changes in a data-generating process over time. This repository develops and
+evaluates a model-agnostic method for localizing a single change in the predictive
+mechanism of a multivariate time series—the relationship between past observations
+and future values.
 
-We propose a model-agnostic framework combining forward–backward prediction
-and within-regime normalization. At each candidate boundary, we fit models in
-the left and right windows. Forward–backward scoring evaluates the left model on
-the right window and the right model on the left window. Normalization divides
-each cross-window prediction error by the same model's error within its own
-window, measuring the relative loss of predictive accuracy across the boundary.
-The candidate with the highest combined score is the estimated change location.
+For a series containing a single change, the method scores candidate boundaries
+on a discrete grid by fitting predictive models in windows on either side. Each
+model predicts observations in the opposite window, and its cross-window error
+is divided by its error within its own window. Combining these relative errors
+in both directions measures how poorly the learned relationships transfer across
+the boundary. The candidate with the highest score is the estimated change location.
 
 Experiments compare one-direction and two-direction scoring, with and without
 normalization, using VAR, MLP, RNN, and autoencoder models. We also compare against
@@ -18,10 +20,11 @@ using synthetic causal and spectral changes and seizure EEG data.
 
 ## From candidate boundaries to a change estimate
 
-The estimator scans candidate boundaries, computes a score at each, and selects
-the candidate with the maximum score. Its design separates two questions: how
-to score prediction transfer across a boundary, and which predictive model
-should supply the errors. The following experiments examine these choices.
+The grid defines the possible estimates; the score ranks them. With the grid
+fixed, the estimator's design separates two questions: how to score prediction
+transfer across a boundary, and which predictive model should supply the errors.
+The following experiments examine these choices separately, then consider how
+model fitting and evaluation are organized.
 
 ## How should a candidate be scored?
 
