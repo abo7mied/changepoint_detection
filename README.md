@@ -1,22 +1,12 @@
 # Changepoint Detection Method
 
-Changepoint detection is a statistical learning problem concerned with locating
-changes in a data-generating process over time. This repository develops and
-evaluates a model-agnostic method for localizing a single change in the predictive
-mechanism of a multivariate time series—the relationship between past observations
-and future values.
+Changepoint detection is a statistical inference problem concerned with detecting changes  in the process generating an observed time series. We focus on changes in the predictive mechanism of a multivariate time series: changes in how past observations predict future values.
 
-For a series containing a single change, the method scores candidate boundaries
-on a discrete grid by fitting predictive models in windows on either side. Each
-model predicts observations in the opposite window, and its cross-window error
-is divided by its error within its own window. Combining these relative errors
-in both directions measures how poorly the learned relationships transfer across
-the boundary. The candidate with the highest score is the estimated change location.
+This repository develops and evaluates a model-agnostic method for localizing a single such change, assuming exactly one exists.
 
-Experiments compare one-direction and two-direction scoring, with and without
-normalization, using VAR, MLP, RNN, and autoencoder models. We also compare against
-the KMO VAR-score baseline based on [Kirch, Muhsal, and Ombao (2015)](#references),
-using synthetic causal and spectral changes and seizure EEG data.
+The method scores candidate boundaries on a discrete grid by fitting predictive models in local, fixed-size windows on either side. Each model predicts observations in the opposite window, and its cross-window error is divided by its error within its own window. Combining these relative errors in both directions measures how poorly the learned relationships transfer across the boundary. The candidate with the highest score is the estimated change location.
+
+Experiments compare forward-only vs forward-backward scoring, with and without normalization, using VAR, MLP, RNN, and autoencoder models. We also compare against the KMO VAR-score baseline based on Kirch, Muhsal, and Ombao (2015), using synthetic causal and spectral changes and seizure EEG data.
 
 ## From candidate boundaries to a change estimate
 
